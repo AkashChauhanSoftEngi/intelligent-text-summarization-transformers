@@ -142,13 +142,23 @@ def summarize_text(text):
         return_tensors="pt"
     )
 
-    summary_ids = model.generate(
-        inputs["input_ids"],
-        max_length=120,
-        min_length=30,
-        num_beams=4,
-        early_stopping=True
-    )
+    # summary_ids = model.generate(
+    #     inputs["input_ids"],
+    #     max_length=120,
+    #     min_length=30,
+    #     num_beams=4,            
+    #     early_stopping=True
+    # )
+
+    with torch.no_grad():                # skip gradient tracking, saves memory + time
+        summary_ids = model.generate(
+            inputs["input_ids"],
+            max_length=150,
+            min_length=40,
+            length_penalty=2.0,
+            num_beams=2,                  # reduced from 4, faster + less memory
+            early_stopping=True
+        )
 
     summary = tokenizer.decode(
         summary_ids[0],
