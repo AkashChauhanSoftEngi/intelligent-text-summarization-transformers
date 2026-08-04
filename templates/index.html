@@ -57,6 +57,13 @@
             rows="15"
             placeholder="Paste your article, research paper, report or any text here...">{{ input_text if input_text else "" }}</textarea>
 
+        <p class="deploy-note">
+            Note: Hosted on Render's free tier (512MB RAM). Large summarization models
+            may occasionally fail due to memory limits.
+            <a href="https://youtu.be/5SnR-ALn2_c" target="_blank">Watch full demo video</a>
+            running locally with BART-large.
+        </p>
+
         <button type="submit">
             Generate Summary
         </button>
