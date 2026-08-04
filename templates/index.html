@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Intelligent Document Summarization</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Intelligent Document Summarization System</h1>
+
+    <p class="subtitle">
+        Abstractive Text Summarization using Hugging Face Transformers
+    </p>
+
+    <p class="model-info">
+        <strong>Development &amp; Evaluation:</strong> BART (facebook/bart-large-cnn)
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <strong>Deployment:</strong> T5-Small
+    </p>
+
+    <form action="/summarize" method="POST" enctype="multipart/form-data">
+
+        <label>Select Document (Optional)</label>
+
+        <input type="file"
+               name="document"
+               accept=".pdf,.docx,.txt">
+
+        <p class="or">OR</p>
+
+        <label>Paste Text</label>
+
+        <div class="button-group">
+
+            <button type="button" onclick="loadSample()">
+                Load Sample Text
+            </button>
+
+            <button type="button" onclick="cleanText()">
+                Clean Text
+            </button>
+
+        </div>
+
+        <textarea
+            name="text"
+            rows="15"
+            placeholder="Paste your article, research paper, report or any text here...">{{ input_text if input_text else "" }}</textarea>
+
+        <button type="submit">
+            Generate Summary
+        </button>
+
+    </form>
+
+    {% if error %}
+    <div class="error-box">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    {% if summary %}
+
+    <hr>
+
+    <h2>Generated Summary</h2>
+
+    <textarea rows="10" readonly>{{ summary }}</textarea>
+
+    <div class="stats">
+
+        <div class="card">
+
+            <h3>Original Words</h3>
+
+            <p>{{ original_words }}</p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Summary Words</h3>
+
+            <p>{{ summary_words }}</p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Compression (%)</h3>
+
+            <p>{{ compression_percentage }}%</p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Inference Time</h3>
+
+            <p>{{ inference_time }} sec</p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
