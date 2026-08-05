@@ -10,10 +10,17 @@ from docx import Document
 app = Flask(__name__)
 
 # For Development (Local Machine)
-# MODEL_NAME = "facebook/bart-large-cnn"
+MODEL_NAME = "facebook/bart-large-cnn"
+
+# google/mt5-small {Good multilingual model, Hindi ok}
+
+"""
+English → facebook/bart-large-cnn
+Hindi → google/mt5-small (or mt5-base)
+"""
 
 # Model Deployment (Render)
-MODEL_NAME = "t5-small"
+# MODEL_NAME = "t5-small"
 
 print("Loading model...")
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
@@ -57,8 +64,8 @@ def validate_text(text):
     return True
 
 
-# def check_minimum_length(text, minimum_words=50):
-def check_minimum_length(text, minimum_words=40):
+# def check_minimum_length(text, minimum_words=40): # Model Deployment (Render)
+def check_minimum_length(text, minimum_words=50):
     """
     Ensure enough words are present to generate a meaningful summary.
     """
@@ -71,94 +78,60 @@ def check_minimum_length(text, minimum_words=40):
 
     return True
 
-# def truncate_document(text, max_input_tokens=1024):
-#     """
-#     Truncate the input document based on the model's maximum
-#     supported input tokens.
-#     """
-#     inputs = tokenizer(
-#         text,
-#         max_length=max_input_tokens,
-#         truncation=True,
-#         return_tensors="pt"
-#     )
-
-#     truncated_text = tokenizer.decode(
-#         inputs["input_ids"][0],
-#         skip_special_tokens=True
-#     )
-
-#     return truncated_text
-
-def truncate_document(text, max_input_tokens=512):
-
-    encoded = tokenizer.encode(
-        text,
-        truncation=True,
-        max_length=max_input_tokens
-    )
-
-    return tokenizer.decode(
-        encoded,
-        skip_special_tokens=True
-    )
-
-# ---------------- Core Logic Functions ----------------
-
-# def summarize_text(text):
-
-#     inputs = tokenizer(
-#         text,
-#         max_length=1024,
-#         truncation=True,
-#         return_tensors="pt"
-#     )
-
-#     summary_ids = model.generate(
-#         inputs["input_ids"],
-#         max_length=150,
-#         min_length=40,
-#         length_penalty=2.0,
-#         num_beams=4,
-#         early_stopping=True
-#     )
-
-#     summary = tokenizer.decode(
-#         summary_ids[0],
-#         skip_special_tokens=True
-#     )
-
-#     return summary
-
-def summarize_text(text):
-
-    # T5 requires a task prefix
-    text = "summarize: " + text
-
+# For Development (Local Machine)
+def truncate_document(text, max_input_tokens=1024):
+    """
+    Truncate the input document based on the model's maximum
+    supported input tokens.
+    """
     inputs = tokenizer(
         text,
-        max_length=512,
+        max_length=max_input_tokens,
         truncation=True,
         return_tensors="pt"
     )
 
-    # summary_ids = model.generate(
-    #     inputs["input_ids"],
-    #     max_length=120,
-    #     min_length=30,
-    #     num_beams=4,            
-    #     early_stopping=True
-    # )
+    truncated_text = tokenizer.decode(
+        inputs["input_ids"][0],
+        skip_special_tokens=True
+    )
 
-    with torch.no_grad():                # skip gradient tracking, saves memory + time
-        summary_ids = model.generate(
-            inputs["input_ids"],
-            max_length=150,
-            min_length=40,
-            length_penalty=2.0,
-            num_beams=2,                  # reduced from 4, faster + less memory
-            early_stopping=True
-        )
+    return truncated_text
+
+# Model Deployment (Render)
+# def truncate_document(text, max_input_tokens=512):
+
+#     encoded = tokenizer.encode(
+#         text,
+#         truncation=True,
+#         max_length=max_input_tokens
+#     )
+
+#     return tokenizer.decode(
+#         encoded,
+#         skip_special_tokens=True
+#     )
+
+# ---------------- Core Logic Functions ----------------
+
+# For Development (Local Machine)
+def summarize_text(text):
+
+    inputs = tokenizer(
+        text,
+        max_length=1024,
+        truncation=True,
+        return_tensors="pt"
+    )
+
+    summary_ids = model.generate(
+        inputs["input_ids"],
+        max_length=150,
+        min_length=40,
+        length_penalty=2.0,
+        num_beams=4,
+        early_stopping=True
+    )
 
     summary = tokenizer.decode(
         summary_ids[0],
@@ -166,6 +139,36 @@ def summarize_text(text):
     )
 
     return summary
+
+# Model Deployment (Render)
+# def summarize_text(text):
+
+#     # T5 requires a task prefix
+#     text = "summarize: " + text
+
+#     inputs = tokenizer(
+#         text,
+#         max_length=512,
+#         truncation=True,
+#         return_tensors="pt"
+#     )
+
+#     with torch.no_grad():                # skip gradient tracking, saves memory + time
+#         summary_ids = model.generate(
+#             inputs["input_ids"],
+#             max_length=150,
+#             min_length=40,
+#             length_penalty=2.0,
+#             num_beams=2,                  # reduced from 4, faster + less memory
+#             early_stopping=True
+#         )
+
+#     summary = tokenizer.decode(
+#         summary_ids[0],
+#         skip_special_tokens=True
+#     )
+
+#     return summary
 
 
 def extract_text_from_document(file):
